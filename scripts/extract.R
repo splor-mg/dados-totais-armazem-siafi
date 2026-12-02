@@ -24,12 +24,14 @@ search_query <- paste0("subject:(totais)"," after: ", current_date, " filename:.
 attachment_ids <- gmailr::gm_messages(search_query) |>
                   gmailr::gm_id()
 
+gmail_files <- purrr::map(attachment_ids, get_attachment_name) |> map(~ gsub("-", "_", .))
+attachment_ids <- attachment_ids[!duplicated(gmail_files)]
+
 attachments_count <- length(attachment_ids)
 
 
 if (datapackage_files_count != attachments_count) {
   
-  gmail_files <- purrr::map(attachment_ids, get_attachment_name) |> map(~ gsub("-", "_", .))
   extra_files <- setdiff(unlist(gmail_files), datapackage_files)
   missing_files <- setdiff(datapackage_files, unlist(gmail_files))
 
